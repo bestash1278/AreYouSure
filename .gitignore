@@ -1,0 +1,31 @@
+# 비밀정보 — 절대 커밋하지 않음
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# 로컬 데이터·분석 캐시 (분석한 소스코드 원문 포함)
+data/
+*.db
+*.sqlite
+*.sqlite3
+cache/
+logs/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# 편집기·OS
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
+
+# Word 임시 잠금 파일
+~$*.docx

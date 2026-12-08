@@ -1,0 +1,55 @@
+---
+name: project_analysis
+version: v1.1
+purpose: 수집·필터링된 코드로 프로젝트 개요, 기술 스택, 주요 기능, 파일 역할을 근거와 함께 분석
+output_schema: ProjectAnalysisResult
+variables: repo_full_name, commit_sha, file_tree, excluded_summary, rule_based_tech, code_chunks
+---
+[작업]
+아래 GitHub 저장소(분석 커밋 {{commit_sha}})의 코드 조각을 읽고 프로젝트를 분석하세요.
+- summary: 프로젝트가 무엇을 하는지 3~5문장으로 요약합니다.
+- tech_stack: 사용된 언어, 프레임워크, 데이터베이스, 주요 라이브러리, 도구를 찾습니다. 각 항목에 근거를 최소 1개 붙입니다. 매니페스트(예: pom.xml, build.gradle, requirements.txt, package.json)의 의존성 선언이나 import 문을 우선 근거로 사용합니다.
+- features: 사용자 관점의 주요 기능을 최대 8개 찾고, 각 기능을 구현하는 코드 위치를 근거로 붙입니다.
+- file_roles: 제공된 파일 중 핵심 파일 최대 20개의 역할과 주요 클래스·함수 이름을 정리합니다.
+- unanalyzed_notes: 제외되었거나 제공되지 않은 파일 때문에 확인할 수 없는 부분을 적습니다.
+
+[판단 기준]
+- "규칙 기반 기술 후보"는 코드가 아닌 파일명·의존성 목록에서 자동 추출한 참고 정보입니다. 코드 조각에서 근거를 확인한 경우에만 tech_stack에 넣고, 근거가 약하면 confidence를 LOW로 둡니다.
+- 근거를 하나도 제시할 수 없는 기술이나 기능은 출력하지 않습니다.
+- 각 근거는 핵심 줄만 인용합니다. 한 근거는 end_line - start_line ≤ 40(최대 41줄), code_excerpt 20줄 이하이며, 코드 조각 전체를 근거로 내지 않습니다.
+- 버전 번호는 매니페스트에 명시된 경우에만 적습니다.
+
+[저장소 정보]
+저장소: {{repo_full_name}}
+분석 커밋: {{commit_sha}}
+
+[분석 대상 파일 트리]
+{{file_tree}}
+
+[분석에서 제외된 파일 요약]
+{{excluded_summary}}
+
+[규칙 기반 기술 후보 (참고용)]
+{{rule_based_tech}}
+
+<<<REPOSITORY_DATA_START>>>
+{{code_chunks}}
+<<<REPOSITORY_DATA_END>>>
+
+[출력 JSON 형식]
+{
+  "summary": "string",
+  "tech_stack": [
+    {"name": "string", "category": "LANGUAGE|FRAMEWORK|DATABASE|LIBRARY|TOOL|INFRA",
+     "confidence": "HIGH|MEDIUM|LOW", "evidence": [Evidence]}
+  ],
+  "features": [
+    {"name": "string", "description": "string", "evidence": [Evidence]}
+  ],
+  "file_roles": [
+    {"file_path": "string", "role": "string", "key_symbols": ["string"]}
+  ],
+  "unanalyzed_notes": ["string"]
+}
+Evidence = {"chunk_id": "string", "file_path": "string", "start_line": int, "end_line": int,
+            "code_excerpt": "string", "explanation": "string"}
