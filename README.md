@@ -17,7 +17,7 @@
 ## 준비물
 
 - Windows, Python 3.14 (개발·검증 환경), Git
-- Google AI Studio에서 발급한 Gemini API 키 (API 없이 흐름만 보려면 `AI_PROVIDER=mock`)
+- Google AI Studio에서 발급한 Gemini API 키 — 키가 없으면 아래 [API 키 없이 실행하기 (데모 모드)](#api-키-없이-실행하기-데모-모드)로 화면 흐름을 확인할 수 있습니다
 - 선택: GitHub 토큰 (없어도 되지만 시간당 60회 제한이 있어 수집 파일이 50개로 줄어듭니다)
 
 ## 설치
@@ -44,7 +44,7 @@ pip install -r requirements.txt
 
    | 변수 | 설명 | 예시 |
    | --- | --- | --- |
-   | `AI_PROVIDER` | `gemini`(기본) 또는 `mock`(API 없이 흐름 테스트) | `gemini` |
+   | `AI_PROVIDER` | `gemini`(기본) 또는 `mock`(API 키 없이 실행하는 데모 모드) | `gemini` |
    | `GEMINI_API_KEY` | Google AI Studio에서 발급한 키 | (본인 키) |
    | `AI_MODEL` | 사용할 모델명 (영문 소문자·숫자·점·하이픈) | `gemini-3.1-flash-lite` |
    | `AI_THINKING_LEVEL` | 선택. `minimal`/`low`/`medium`/`high`/`default` | `low` |
@@ -65,6 +65,43 @@ streamlit run app.py
 
 브라우저에서 `http://localhost:8501`이 열립니다.
 
+## API 키 없이 실행하기 (데모 모드)
+
+Gemini API 키가 없어도 등록 → 분석 → 면접 → 꼬리질문 → 평가 → 결과 → 기록까지 화면 흐름 전체를 확인할 수 있습니다. 데모 모드는 외부 AI를 호출하지 않고, 수집한 저장소의 코드 조각을 읽어 정해진 규칙대로 응답을 만듭니다(`services/providers/demo_provider.py`).
+
+1. `.env.example`을 복사해 `.env`를 만듭니다(이미 있으면 건너뜁니다).
+
+   ```powershell
+   copy .env.example .env
+   ```
+
+2. `.env`에서 아래 값만 바꿉니다. `GEMINI_API_KEY`와 `AI_MODEL`은 비워 두어도 됩니다.
+
+   ```text
+   AI_PROVIDER=mock
+   DATABASE_PATH=data/demo.db
+   ```
+
+   `DATABASE_PATH`를 따로 지정하면 데모 기록이 실제 Gemini로 진행한 기록(`data/app.db`)과 섞이지 않습니다.
+
+3. 실행합니다. 이미 실행 중이었다면 명령 창에서 Ctrl+C로 끄고 다시 실행해야 `.env` 변경이 반영됩니다.
+
+   ```powershell
+   streamlit run app.py
+   ```
+
+4. **프로젝트 등록**에서 공개 저장소 주소(예: `https://github.com/bestash1278/That-s-Mine`)를 입력하고, 아래 [사용 순서](#사용-순서)대로 진행합니다.
+
+알아 둘 점:
+
+- **인터넷 연결은 필요합니다.** 저장소 수집은 실제 GitHub API를 사용합니다. 토큰이 없으면 시간당 60회 제한이 있어 수집 파일이 50개로 줄어듭니다.
+- **AI 결과는 예시입니다.** 분석 요약·질문·꼬리질문·판정·점수·총평은 실제 AI가 만든 것이 아닙니다. 데모 모드에서는 모든 화면 상단과 사이드바에 "데모 모드" 안내가 항상 표시되고, 분석 요약·판정 이유·총평에도 "데모 모드(모의 응답)" 문구가 들어갑니다.
+  - 질문: 코드 조각의 파일·클래스·함수 이름으로 유형별 문장 틀을 채웁니다.
+  - 꼬리질문: 답변이 200자 미만이고 남은 문항이 있으면 답변의 단어를 이어받아 만듭니다.
+  - 판정: 답변 길이와 코드 식별자(클래스·함수·변수 이름) 언급 수로 정합니다. 120자 이상이고 식별자를 2개 이상 언급하면 일치, 40자 이상이고 1개 이상이면 부분 일치, 그 밖에는 불일치입니다.
+- **근거 코드는 실제 코드입니다.** 근거는 분석 커밋의 실제 코드 줄을 인용하며, 실제 모드와 같은 근거 검증을 거칩니다.
+- **실제 AI로 돌아가기:** `.env`를 `AI_PROVIDER=gemini`로 바꾸고 `GEMINI_API_KEY`, `AI_MODEL`을 채운 뒤, `DATABASE_PATH`를 `data/app.db`로 되돌리고 다시 실행합니다.
+
 ### 사용 순서
 
 1. **프로젝트 등록** — 공개 GitHub 저장소 주소를 입력하면 분석이 시작됩니다. 분석이 끝나면 분석 결과 화면으로 이동합니다.
@@ -80,7 +117,7 @@ streamlit run app.py
 pytest
 ```
 
-기본 테스트는 실제 GitHub·Gemini를 호출하지 않고 모의 응답만 사용합니다. 실제 API를 호출하는 테스트는 `@pytest.mark.live`로 분리되어 있으며 `RUN_LIVE_TESTS=1`일 때만 실행됩니다(호출 횟수와 비용을 확인한 뒤 실행하세요).
+기본 테스트는 실제 GitHub·Gemini를 호출하지 않고 모의 응답만 사용하므로 API 키 없이 실행할 수 있습니다. 실제 API를 호출하는 테스트는 `@pytest.mark.live`로 분리되어 있으며 `RUN_LIVE_TESTS=1`일 때만 실행됩니다(호출 횟수와 비용을 확인한 뒤 실행하세요).
 
 ## 문제 해결
 

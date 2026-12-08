@@ -180,8 +180,9 @@ class AIService:
 def create_provider(settings: Settings) -> AIProvider:
     """설정에 맞는 제공자를 만든다. 키·모델이 없으면 AIConfigError."""
     if settings.ai_provider == "mock":
-        from services.providers.mock_provider import MockProvider
-        return MockProvider()
+        # API 키 없이 화면 흐름을 확인하는 데모 응답 (MockProvider 하위 클래스, 실제 AI 아님)
+        from services.providers.demo_provider import DemoProvider
+        return DemoProvider()
     if settings.ai_provider == "gemini":
         from services.providers.gemini_provider import GeminiProvider
         return GeminiProvider(api_key=settings.gemini_api_key, model=settings.ai_model,
